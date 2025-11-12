@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Car - Gestion locative</title>
+  <style>
+    :root{
+      --green:#1f8a4c;
+      --dark:#263238;
+      --muted:#6b7280;
+      --card-shadow:0 6px 18px rgba(15,23,42,0.08);
+      --bg:#f3f4f6;
+      --sidebar:#1f2937;
+    }
+    *{box-sizing:border-box;font-family:Inter, system-ui, Arial, sans-serif}
+    body{margin:0;background:var(--bg);color:#111;transition:background 0.3s,color 0.3s}
+    .container{max-width:1100px;margin:28px auto;padding:24px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .logo{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,#36b37e,#0b875b)}
+    h1{margin:0;color:var(--green);font-size:28px}
+    .muted{color:var(--muted);font-size:14px}
+    .card{background:#fff;border-radius:12px;box-shadow:var(--card-shadow);padding:20px;transition:background 0.3s,color 0.3s}
+    label{display:block;font-size:13px;margin-top:12px;color:#374151}
+    input[type=text], input[type=password]{width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:6px;margin-top:6px}
+    .btn{display:inline-block;padding:10px 16px;background:var(--green);color:white;border-radius:8px;border:none;cursor:pointer;margin-top:16px;transition:transform 0.2s}
+    .btn:hover{transform:scale(1.05)}
+    .hero{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%}
+    .hero .banner{width:100%;height:220px;border-radius:12px;background:linear-gradient(180deg,#fff6e6,#fff1c9);display:flex;align-items:center;justify-content:center;color:#6b4b00;font-weight:700}
+    .layout{display:flex;height:80vh;gap:16px}
+    .sidebar{width:220px;background:var(--sidebar);color:white;padding:18px;border-radius:8px;position:relative}
+    .nav button{display:block;background:transparent;color:inherit;border:none;padding:10px 8px;text-align:left;width:100%;cursor:pointer;border-radius:6px;transition:background 0.2s}
+    .nav button:hover,.nav button.active{background:rgba(255,255,255,0.15)}
+    .main{flex:1;padding:20px;overflow:auto}
+    .fade-section{opacity:0;transform:translateY(10px);transition:opacity 0.6s ease,transform 0.6s ease}
+    .fade-section.show{opacity:1;transform:translateY(0)}
+    .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+    .stat{border-radius:10px;padding:18px;color:white;opacity:0;transform:translateY(20px);transition:opacity 0.6s ease, transform 0.6s ease}
+    .stat.visible{opacity:1;transform:translateY(0)}
+    .stat:hover{transform:scale(1.05)}
+    .stat h3{margin:0;font-size:22px}
+    .stat p{margin:6px 0 0;font-size:13px;opacity:.9}
+    .teal{background:#06b6d4}
+    .green{background:#10b981}
+    .gray{background:#374151}
+    .blue{background:#3b82f6}
+    .red{background:#ef4444}
+    .yellow{background:#f59e0b;color:#111}
+    .table-box{background:#fff;border-radius:10px;padding:12px;box-shadow:var(--card-shadow);transition:background 0.3s,color 0.3s}
+    table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+    th,td{border-bottom:1px solid #e5e7eb;padding:8px;text-align:left}
+    th{background:#f9fafb;color:#374151}
+    #loginView,#dashView{transition:opacity 0.6s ease,transform 0.4s ease}
+    #dashView{opacity:0;transform:translateY(20px);display:none}
+    #dashView.show{opacity:1;transform:translateY(0)}
+    #themeToggle{position:absolute;top:10px;right:10px;background:none;border:none;cursor:pointer;font-size:18px;color:white}
+    body.dark{background:#111;color:#f9fafb}
+    body.dark .card,body.dark .table-box{background:#1f2937;color:#f9fafb}
+    body.dark table th{background:#374151;color:#f9fafb}
+    body.dark input{background:#111;color:#eee;border-color:#374151}
+    @media(max-width:880px){.grid{grid-template-columns:1fr}.layout{flex-direction:column}.sidebar{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <!-- LOGIN -->
+    <div class="grid" id="loginView">
+      <div>
+        <div class="card">
+          <div class="brand">
+            <div class="logo"></div>
+            <div>
+              <h1>My car</h1>
+              <div class="muted">Gestion locative</div>
+            </div>
+          </div>
+          <h2>Bienvenue</h2>
+          <p class="muted">Connectez-vous avec vos identifiants.</p>
+          <form id="loginForm">
+            <label>Adresse mail</label>
+            <input type="text" id="email" value="Amadoutangara91@gmail.com" />
+            <label>Mot de passe</label>
+            <input type="password" id="pwd" placeholder="••••••••" />
+            <button class="btn" type="submit">Se connecter</button>
+          </form>
+        </div>
+      </div>
+      <div>
+        <div class="card hero">
+          <div class="banner">Galerie de voitures</div>
+          <h3>Gérez votre activité en sécurité</h3>
+          <p class="muted">Tableau de bord, gestion du parc, clients et locations.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashView">
+      <div class="layout">
+        <aside class="sidebar card">
+          <button id="themeToggle">🌙</button>
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:18px">
+            <div style="width:42px;height:42px;border-radius:8px;background:linear-gradient(135deg,#34d399,#059669)"></div>
+            <div>
+              <div style="font-weight:700">Amadou Tangara</div>
+              <div style="font-size:12px;opacity:.8">Admin</div>
+            </div>
+          </div>
+
+          <nav class="nav">
+            <button class="active">Accueil</button>
+            <button>Données principales</button>
+            <button>Gestion des locations</button>
+            <button>Comptabilité</button>
+            <button>Factures</button>
+          </nav>
+          <div style="position:absolute;bottom:20px;color:#9ca3af;font-size:12px">© 2025 My Car</div>
+        </aside>
+
+        <main class="main" id="mainContent">
+          <div class="fade-section show">
+            <h2>Tableau de bord</h2>
+            <p class="muted">Bienvenue sur votre tableau de bord.</p>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const loginForm = document.getElementById('loginForm');
+      const loginView = document.getElementById('loginView');
+      const dashView = document.getElementById('dashView');
+      const logoutBtn = document.createElement('button');
+      const mainContent = document.getElementById('mainContent');
+      const themeToggle = document.getElementById('themeToggle');
+      const navButtons = document.querySelectorAll('.nav button');
+
+      // Vérifie session
+      if(localStorage.getItem('loggedIn') === 'true'){ showDashboard(); }
+
+      loginForm.addEventListener('submit', e=>{
+        e.preventDefault();
+        const pwd=document.getElementById('pwd').value.trim();
+        if(pwd.length===0){alert('Entrez un mot de passe (demo)');return;}
+        loginView.style.opacity='0';
+        setTimeout(()=>{loginView.style.display='none';showDashboard();localStorage.setItem('loggedIn','true');},400);
+      });
+
+      // Contenus dynamiques
+      const sections = {
+        "Accueil": `
+          <h2>Accueil</h2>
+          <p>Bienvenue sur My Car, votre espace de gestion locative automobile.</p>
+          <div class="table-box">
+            <strong>Résumé des utilisateurs</strong>
+            <table>
+              <thead><tr><th>ID</th><th>Nom</th><th>Prénom</th><th>Téléphone</th><th>Email</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>Tangara</td><td>Amadou</td><td>0700000001</td><td>amadou@gmail.com</td></tr>
+                <tr><td>2</td><td>Diallo</td><td>Fatou</td><td>0700000002</td><td>fatou@gmail.com</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        "Données principales": `
+          <h2>Données principales</h2>
+          <div class="table-box">
+            <strong>Clients enregistrés</strong>
+            <table>
+              <thead><tr><th>ID</th><th>Nom</th><th>Prénom</th><th>Téléphone</th><th>Email</th></tr></thead>
+              <tbody>
+                <tr><td>101</td><td>Konaté</td><td>Mariam</td><td>0700000003</td><td>mariam@example.com</td></tr>
+                <tr><td>102</td><td>Keita</td><td>Moussa</td><td>0700000004</td><td>moussa@example.com</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        "Gestion des locations": `
+          <h2>Gestion des locations</h2>
+          <div class="table-box">
+            <strong>Locations en cours</strong>
+            <table>
+              <thead><tr><th>ID</th><th>Nom</th><th>Prénom</th><th>Téléphone</th><th>Email</th></tr></thead>
+              <tbody>
+                <tr><td>201</td><td>Camara</td><td>Ibrahim</td><td>0700000005</td><td>ibrahim@example.com</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        "Comptabilité": `
+          <h2>Comptabilité</h2>
+          <div class="table-box">
+            <strong>Enregistrements comptables</strong>
+            <table>
+              <thead><tr><th>ID</th><th>Nom</th><th>Prénom</th><th>Téléphone</th><th>Email</th></tr></thead>
+              <tbody>
+                <tr><td>301</td><td>Traoré</td><td>Aminata</td><td>0700000006</td><td>aminata@example.com</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        "Factures": `
+          <h2>Factures</h2>
+          <div class="table-box">
+            <strong>Liste des factures</strong>
+            <table>
+              <thead><tr><th>ID</th><th>Nom</th><th>Prénom</th><th>Téléphone</th><th>Email</th></tr></thead>
+              <tbody>
+                <tr><td>401</td><td>Cissé</td><td>Ali</td><td>0700000007</td><td>ali@example.com</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      };
+
+      navButtons.forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          navButtons.forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          const section=document.createElement('div');
+          section.className='fade-section';
+          section.innerHTML=sections[btn.textContent] || "<p>Section vide.</p>";
+          mainContent.innerHTML='';
+          mainContent.appendChild(section);
+          setTimeout(()=>section.classList.add('show'),50);
+        });
+      });
+
+      function showDashboard(){
+        dashView.style.display='block';
+        setTimeout(()=>dashView.classList.add('show'),10);
+      }
+
+      themeToggle.addEventListener('click', ()=>{
+        document.body.classList.toggle('dark');
+        themeToggle.textContent=document.body.classList.contains('dark')?'☀️':'🌙';
+      });
+    })();
+  </script>
+</body>
+</html>
